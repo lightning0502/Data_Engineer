@@ -1,2 +1,6 @@
 # 목표
-    - DE 업무를 위한 데이터 파이프라인 관련 프로젝트
+- airflow 기본 구성 습득
+- 사용법 습득
+
+# 세팅
+- Dockerfile, package Documents, Docker-compose로 구성

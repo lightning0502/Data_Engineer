@@ -1,0 +1,36 @@
+name: airflow-basic
+
+services:
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    # 모든 구성 요소들을 하나의 컨테이너에서 실행하겠다 선언!
+    # 웹서버는 리액트, 한글화도 잘 되고 UI/UX 개선이 됨
+    command: standalone # 최신 버전
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    environment:
+      AIRFLOW_HOME: /opt/airflow
+
+      # DAG 예제 안 보겠다
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+
+      # default는 런던 시간대임
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Seoul
+
+      # 내부 DB 설정 (metadata) SQLite로 간단하게 구성
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+
+    volumes:
+      # 볼륨 마운트 (Docker 엔진 내부에 위치, 삭제되지 않음)
+      - airflow-data:/opt/airflow
+
+      # 바인드 마운트 (상대 경로, DAG의 위치를 local PC와 공유)
+      - ./dags:/opt/airflow/dags:ro
+
+volumes:
+  airflow-data:
