@@ -16,5 +16,5 @@
     http://localhost:8080
 
     ID : admin
-    PW : 아래 명령어 확인
+    PW : 아래 명령어 확인하기
     # docker compose exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated

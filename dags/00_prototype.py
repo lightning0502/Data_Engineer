@@ -12,7 +12,7 @@ import pendulum
     # 스케쥴이 없으므로 강제로 트리거를 부여해야함
     schedule = "@Daily", # None
 
-    tags = ["택댁", "잉"]    
+    tags = ["택댁", "잉"]
 )
 
 # Task 구성 (02버전(복잡함), 03버전(개선된))
