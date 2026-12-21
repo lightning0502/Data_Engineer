@@ -16,7 +16,7 @@ from airflow.providers.standard.operators.bash import BashOperator
         schedule = "@daily", # cron 표현식으로 구성 가능함. 정의된 문자열임
         start_date = pendulum.datetime(2026, 12, 20, tz=READ_ONLY.TIME_ZONE_SEOUL),
         catchup = False, # 스케쥴러 시작일 이후 누락된 Task들을 자동 소급 처리 여부 설정
-        tags = ["basic", "bash"]
+        tags = ["basic", "bash", "operator"]
 )
 def basic_bash():
     # 시간 출력

@@ -5,17 +5,26 @@ from datetime import timedelta
 @dataclass(frozen=True)
 class ReadOnlyConfig:
     # 재시도 대기 시간(분)
-    RETRY_DEALY_5_MIN : int = 5
+    RETRY_DEALY_1_MIN : int = 1
 
     # 기본 타임존 설정
     TIME_ZONE_SEOUL : str = "Asia/Seoul"
+
+    # 스케줄 프리셋 설정 (수동 실행 / 1회 / 매시간 / 매일 / 매주 / 매월 / 매년), cron 표현식으로 구성 가능함. 정의된 문자열임
+    SCHEDULE_NONE : str | None = None
+    SCHEDULE_ONCE : str = "@once"
+    SCHEDULE_HOURLY : str = "@hourly"
+    SCHEDULE_DAILY : str = "@daily"
+    SCHEDULE_WEEKLY : str = "@weekly"
+    SCHEDULE_MONTHLY : str = "@monthly"
+    SCHEDULE_YEARLY : str = "@yearly"
 
     # 기본값 설정
     ARGS_OPTION = {
         "owner" : "AI-CP2-12-SUN",
         "depends_on_past" : False, # DAG 실행이 이전 DAG의 성공을 대기하지 않음
         "retries" : 1, # Task 실패 시, 최초 시도 외에 최대 반복 카운트 설정
-        "retry_delay" : timedelta(minutes = RETRY_DEALY_5_MIN), # 실패 후 재시도 시간 설정
+        "retry_delay" : timedelta(minutes = RETRY_DEALY_1_MIN), # 실패 후 재시도 시간 설정
     }
 
 # 읽기 전용 설정 인스턴스 생성

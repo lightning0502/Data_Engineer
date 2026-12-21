@@ -9,10 +9,10 @@ from common.readonly import READ_ONLY
         dag_id = "02_python_xcom", # DAG를 구분하는 값으로 고유해야함
         description = "02_python_xcom",
         default_args = READ_ONLY.ARGS_OPTION.copy(), # 원본 딕셔너리 오염 방지용 복사본 전달
-        schedule = "@daily", # cron 표현식으로 구성 가능함. 정의된 문자열임
+        schedule = READ_ONLY.SCHEDULE_DAILY,
         start_date = pendulum.datetime(2026, 12, 20, tz=READ_ONLY.TIME_ZONE_SEOUL),
         catchup = False, # 스케쥴러 시작일 이후 누락된 Task들을 자동 소급 처리 여부 설정
-        tags = ["basic", "bash"]
+        tags = ["basic", "python", "xcom"]
 )
 
 def basic_bash():
