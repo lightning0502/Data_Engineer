@@ -24,7 +24,7 @@ def basic_branching():
     # 정의
     @task.branch(task_id="choice_branch")
     def choice_branch():
-        return random.choice(["process", "skip"]) # task_id를 선택
+        return random.choice(["run_process", "skip"]) # 변수명이 아닌 실제 task_id를 선택
 
     @task()
     def run_process():
@@ -40,7 +40,9 @@ def basic_branching():
         trigger_rule = TriggerRule.NONE_FAILED_MIN_ONE_SUCCESS
     )
     branch = choice_branch()
-    process = run_process.override(task_id="run_process") # 하나의 함수에 여러 ID를 할당하는 방법
+
+    # 하나의 함수에 여러 ID를 할당하는 방법
+    process = run_process.override(task_id="run_process")()
 
     # 의존성
     start >> branch >> [process, skip] >> end
