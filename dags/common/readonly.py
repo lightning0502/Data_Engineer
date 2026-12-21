@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 @dataclass(frozen=True)
-class ReadOnlyConfig:
+class __ReadOnlyConfig:
     # 재시도 대기 시간(분)
     RETRY_DEALY_1_MIN : int = 1
 
@@ -28,4 +28,4 @@ class ReadOnlyConfig:
     }
 
 # 읽기 전용 설정 인스턴스 생성
-READ_ONLY = ReadOnlyConfig()
+READ_ONLY = __ReadOnlyConfig()
