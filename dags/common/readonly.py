@@ -1,7 +1,6 @@
 # /opt/airflow/dags/common/readonly.py
 from dataclasses import dataclass
 from datetime import timedelta
-from typing import Final
 
 @dataclass(frozen=True)
 class ReadOnlyConfig:
@@ -12,7 +11,7 @@ class ReadOnlyConfig:
     TIME_ZONE_SEOUL : str = "Asia/Seoul"
 
     # 기본값 설정
-    ARGS_OPTION : Final = {
+    ARGS_OPTION = {
         "owner" : "AI-CP2-12-SUN",
         "depends_on_past" : False, # DAG 실행이 이전 DAG의 성공을 대기하지 않음
         "retries" : 1, # Task 실패 시, 최초 시도 외에 최대 반복 카운트 설정

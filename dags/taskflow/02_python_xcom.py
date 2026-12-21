@@ -22,7 +22,10 @@ def basic_bash():
         _context = get_current_context()
 
         # task instance 참조값
-        _task_date_print = _context["task_date_print"]
+        _task_instance = _context["ti"]
+
+        # 2) 다른 특정 Task가 XCom에 올린 값 직접 꺼내기
+        _pulled_value = _task_instance.xcom_pull(task_ids="특정한_TASK_ID")
 
         # DAG run 고유 삭별 문자열
         _run_id = _context["run_id"]
@@ -37,7 +40,7 @@ def basic_bash():
         # KST 시간대로 base_date값 출력
         kst = pendulum.instance(base_date).in_timezone(pendulum.timezone(READ_ONLY.TIME_ZONE_SEOUL))
 
-        return f"yyyy_mm_dd : {yyyy_mm_dd} / yyyymmdd : {yyyymmdd} / kst : {kst} / run ID : {_run_id} / task_date_print : {_task_date_print}"
+        return f"yyyy_mm_dd : {yyyy_mm_dd} / yyyymmdd : {yyyymmdd} / kst : {kst} / run ID : {_run_id} / task_date_print : {_task_instance}"
 
     @task.python(task_id="task_transform")
     def __transform( _data):
