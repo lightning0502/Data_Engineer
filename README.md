@@ -18,3 +18,8 @@
     ID : admin
     PW : 아래 명령어 확인하기
     # docker compose exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated
+
+# Airflow 버전별 Task 구성 특징
+    - 1.X : task 구성은 오퍼레이터 중심
+    - 2.X : task flow 중심으로 오퍼레이터 구성 및 @task 등장 (hybrid 지원)
+    - 3.X : task flow SDK 중심으로 API 개편 + 진입로를 일원화하여 @task 생성 (operator를 사용한 hybrid)
