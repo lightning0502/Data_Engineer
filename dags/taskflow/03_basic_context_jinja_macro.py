@@ -21,14 +21,19 @@ def basic_context_jinja_macro():
     @task.bash(task_id="jinja_used_task")
     def jinja_used(): # jinja template {{ 값 }} or {% 코드 %}
         return (
-            "echo '기본일 : {{ ds }}';"
+            "echo '기본일 : {{ ds }}';" # 기본적으로 UTC 기준 논리적 날짜를 찍는 값이라 한국 시간(KST)이랑 하루 차이나거나 스케줄 실행 시점과 달라 보임
             "echo 'TASK ID : {{ ti.task_id }}'"
         )
 
-    # 생성
+    @task.bash(task_id="jinja_macro_task")
+    def jinja_macro(): # jinja template {{ 값 }} or {% 코드 %}
+        return (
+            "echo '일주일 전 날짜 {{ macros.ds_add( ds, -7) }}';"
+            "echo '난수 : {{ macros.random() }}'" # jinja 템플릿 + macros.함수 활용
+        )
 
     # 의존성
-    jinja_used()
+    jinja_used() >> jinja_macro()
 
     pass
 
