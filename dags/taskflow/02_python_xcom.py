@@ -4,10 +4,6 @@ from airflow.sdk import dag, task, get_current_context
 import pendulum
 from common.readonly import READ_ONLY
 
-# bash 실행 전용 설정, 명령은 bash command로 지정
-from airflow.providers.standard.operators.bash import BashOperator
-
-
 # DAG 정의 (데코레이터 + 함수)
 @dag(
         dag_id = "02_python_xcom", # DAG를 구분하는 값으로 고유해야함
@@ -22,7 +18,26 @@ from airflow.providers.standard.operators.bash import BashOperator
 def basic_bash():
     @task.python(task_id="task_extract")
     def __extract():
-        return "some data! with Xcom"
+        # 내부 정보 및 메타정보 접근 가능
+        _context = get_current_context()
+
+        # task instance 참조값
+        _task_date_print = _context["task_date_print"]
+
+        # DAG run 고유 삭별 문자열
+        _run_id = _context["run_id"]
+
+        # 논리적 날짜 조회 or 시작 날짜 조회
+        base_date = _context.get("logical_date") or _context["dag_run"].start_date
+
+        # ds를 기반으로 format 형식 지정
+        yyyy_mm_dd = _context.get("ds") or base_date.strftime("%Y-%m-%d")
+        yyyymmdd = _context.get("ds_nodash") or base_date.strftime("%Y%m%d")
+
+        # KST 시간대로 base_date값 출력
+        kst = pendulum.instance(base_date).in_timezone(pendulum.timezone(READ_ONLY.TIME_ZONE_SEOUL))
+
+        return f"yyyy_mm_dd : {yyyy_mm_dd} / yyyymmdd : {yyyymmdd} / kst : {kst} / run ID : {_run_id} / task_date_print : {_task_date_print}"
 
     @task.python(task_id="task_transform")
     def __transform( _data):
