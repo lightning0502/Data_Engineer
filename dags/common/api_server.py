@@ -1,7 +1,6 @@
 # SQL, API Server 통신 등 필요한 모듈 제공
 
 import json
-import os
 from urllib.request import Request, urlopen
 from airflow.providers.mysql.hooks.mysql import MySqlHook
 from common.readonly import READ_ONLY
@@ -25,14 +24,16 @@ def api_init():
     print("Data insert done!")
     pass
 
+
 def api_extract():
     _hook = MySqlHook(mysql_conn_id=READ_ONLY.MY_SQL_CONNECTION_ID)
 
     # 대시보드 -> 관리자 -> 커넥션들 -> mySQL_default에 수정 -> 추가 필드 JSON을 { "cursor": "DictCursor" }로 저장
-    _rows = list(_hook.get_records("SELECT user_id, income, loan_amount FROM demo_credit_users LIMIT 3;"))
+    _rows = list(_hook.get_records("SELECT user_id, income, loan_amount FROM demo_credit_users;"))
     print( _rows )
 
     return _rows
+
 
 def api_transform( _user_data ):
     _request = Request(
