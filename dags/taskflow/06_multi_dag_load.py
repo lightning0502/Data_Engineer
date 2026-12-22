@@ -5,6 +5,9 @@ from datetime import timedelta
 from airflow.sdk import dag, task, get_current_context
 from common.readonly import READ_ONLY
 
+# SQL 관련 오퍼레이터 획득
+from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
+
 # DAG 정의 (데코레이터 + 함수)
 @dag(
         dag_id = "06_multi_dag_load", # DAG를 구분하는 값으로 고유해야함

@@ -3,7 +3,9 @@ import pendulum
 
 from datetime import timedelta
 from airflow.sdk import dag, task, get_current_context
+from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOperator
 from common.readonly import READ_ONLY
+from common.sensor import extract_rows, save_json
 
 # DAG 정의 (데코레이터 + 함수)
 @dag(
@@ -17,8 +19,30 @@ from common.readonly import READ_ONLY
 )
 
 def multi_dag_extract():
-    def _extract( context ):
-        pass
+    @task(task_id="extract")
+    def _extract_to_path():
+        _context = get_current_context()
+        _rows = extract_rows(_context)
+        _path = save_json( _rows, _context )
+        return _path
+
+
+    json_path = _extract_to_path()
+    
+    # TriggerDagRunOperator를 이용하여 다음 DAG 가동
+    trigger = TriggerDagRunOperator(
+        task_id = "trigger_transform",
+        trigger_dag_id = "06_multi_dag_transform",   # 2번 DAG 구동하겠다 지정
+        conf    = { "json_path" : json_path },       # DAG 구동시 전달할 데이터 구성        
+        trigger_run_id = "from__{{ run_id }}",       # 누가 2번 dag를 가동시키는지 트리거 원인(시작) id
+        skip_when_already_exists=True,               # 위에서 설정한 run_id가 이미 존재하면 생략
+        logical_date=None,                           # 별도의 논리적 날짜 세팅 x (run_id에 이미 존재함)
+        fail_when_dag_is_paused=True,                # 대상 DAG(2번)이 pause 상태면 오류로 처리
+        wait_for_completion=False                    # DAG가 완료될때까지 대기 보장 x
+    )
+
+    # 의존성
+    json_path >> trigger
 
     pass
 

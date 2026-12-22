@@ -32,18 +32,23 @@ services:
       # 바인드 마운트 (상대 경로, DAG의 위치를 local PC와 공유)
       - ./dags:/opt/airflow/dags:ro
 
-  # MySQL 연습용 추가
+      # 바인드 마운트 (데이터 저장 위치를 local PC와 공유, 쓰기 필요하므로 :ro 제외)
+      - ./data:/opt/airflow/data
+
+
+  # MySQL 추가
   mysql:
     image: mysql:8.0
     container_name: airflow-mysql
     environment:
-      MYSQL_ROOT_PASSWORD : root
-      MYSQL_DATABASE : my_data_ware_house
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: my_data_ware_house
+
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
+
     volumes:
       - mysql-db-volume:/var/lib/mysql
-    
 
 volumes:
   airflow-data:

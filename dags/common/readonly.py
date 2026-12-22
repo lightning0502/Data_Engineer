@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 import pendulum
 from typing import ClassVar
+from pathlib import Path
 
 # from dataclasses import dataclass, field
 #     KST : pendulum.Timezone = field(default_factory=lambda: pendulum.timezone("Asia/Seoul"))
@@ -37,6 +38,14 @@ class __ReadOnlyConfig:
             UNIQUE KEY uq_sensor_timestamp (sensor_id, timestamp)
         );
     """
+
+    # 데이터 위치 지정, 컨테이너 위치를 고려하여 호스트 PC와 공유해야 노출 됨
+    DATA_PATH : ClassVar[Path] = Path("/opt/airflow/data")
+
+    COLUMNS_ARRAY : ClassVar[list[str]] = ["sensor_id","timestamp","temperature_c","temperature_f"]
+
+
+    UTF_8 : str = "UTF-8"
 
     # 기본값 설정
     ARGS_OPTION = {

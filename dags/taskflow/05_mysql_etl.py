@@ -40,9 +40,8 @@ def mysql_etl():
         return extract_rows(get_current_context())
     
     @task(task_id="transform")
-
     def transform( rows ):
-        # 획득한 데이터를 변환처리(전처리)->화씨데이터구성
+        # 획득한 데이터를 변환처리(전처리) -> 화씨데이터구성
         return transform_rows( rows )
     
     @task(task_id="load")

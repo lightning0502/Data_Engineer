@@ -1,5 +1,9 @@
 from datetime import timezone
 from airflow.providers.mysql.hooks.mysql import MySqlHook
+from pathlib import Path
+from common.readonly import READ_ONLY
+import pandas as pd
+import json
 
 '''
 - 센서 데이터 더미 구성
@@ -121,3 +125,37 @@ def load_rows( rows ):
             conn.close()
 
     return rows
+
+
+def save_json ( _array, _current_context ):
+    # 저장 결로 (DAG 별, run_id 별로 관리하도록 구성)
+    _safe_run_id = _current_context["run_id"].replace(":", "-")
+
+    # 저장 결로 (DAG 별, run_id 별로 관리하도록 구성)
+    # _path = READ_ONLY.DATA_PATH / _current_context["dag"].dag_id / _current_context["run_id"] / "sensor.json"
+    _path = READ_ONLY.DATA_PATH / _current_context["dag"].dag_id / _safe_run_id / "sensor.json"
+
+    # 디렉토리 구성
+    _path.parent.mkdir(parents=True, exist_ok=True)
+
+    # 파일 생성
+    _path.write_text( json.dumps(_array, indent=2), encoding=READ_ONLY.UTF_8 )
+
+    # 문자열로 반환
+    return str(_path)
+
+
+
+def json_to_csv ( _json_data ):
+    # 경로에 대한 파일 로드
+    _path = Path( _json_data )
+    _rows_data = json.loads( _path.read_text(encoding=READ_ONLY.UTF_8) )
+
+    # 화씨 세팅
+    _rows_data = transform_rows( _rows_data )
+
+    # df로 구성 -> CSV로 저장 -> 경로 반환
+    _csv_path = _path.suffix(".csv") # 확장자 변환
+    pd.DataFrame( _rows_data, columns=READ_ONLY.COLUMNS_ARRAY ).to_csv( _csv_path, index=False)
+
+    return str(_csv_path)
