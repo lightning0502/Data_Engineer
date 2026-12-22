@@ -6,6 +6,7 @@ from airflow.sdk import dag, task, get_current_context
 from common.readonly import READ_ONLY
 from common.sensor import json_to_csv
 from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOperator
+from common.api_server import *
 
 # DAG 정의 (데코레이터 + 함수)
 @dag(
@@ -22,23 +23,20 @@ def api_server():
     # 고객 테이블 더미 데이터 생성
     @task(task_id="task_init_table_insert_user")
     def task_init_table_insert_user():
-
+        api_init()
         pass
 
     @task(task_id="task_extract_user")
     def task_extract_user():
-        
-        pass
+        return api_extract()
 
     @task(task_id="task_transform_user")
     def task_transform_user( _user_data ):
-        
-        pass
+        return api_transform( _user_data )
 
     @task(task_id="task_load_user")
     def task_load_user( _result ):
-        
-        pass
+        api_load( _result )
 
     # 정의
     user_data = task_extract_user()

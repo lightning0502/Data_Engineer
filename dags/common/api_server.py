@@ -4,16 +4,18 @@ import json
 import os
 from urllib.request import Request, urlopen
 from airflow.providers.mysql.hooks.mysql import MySqlHook
+from common.readonly import READ_ONLY
+from common.sensor import json_to_csv
 
 
-def init():
+def api_init():
     pass
 
-def extract():
+def api_extract():
     pass
 
-def transform( _user_data ):
+def api_transform( _user_data ):
     pass
 
-def load( _result ):
+def api_load( _result ):
     pass
