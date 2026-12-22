@@ -20,7 +20,7 @@ class Request_Data(BaseModel):
     #     {
     #         "user_id"  : "guest01"      # 고객 id
     #         "income"   : 50000000       # 소득
-    #         "loan_amt" : 100000000      # 대출 총액 
+    #         "loan_amount" : 100000000      # 대출 총액 
     #     }
     #     ,...
     # ]

@@ -52,12 +52,13 @@ class __ReadOnlyConfig:
     CREATE TABLE IF NOT EXISTS demo_credit_users (
         user_id VARCHAR(50) PRIMARY KEY,
         income INT NOT NULL,
-        loan_amt INT NOT NULL,
+        loan_amount INT NOT NULL,
         credit_score INT NULL,
         grade VARCHAR(1) NULL,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     );
     """
+
 
     DUMMY_USER_DATA_ARRAY = [
         # ("이름", 연봉(만 원), 대출금(만 원))

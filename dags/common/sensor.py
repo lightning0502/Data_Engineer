@@ -65,7 +65,7 @@ def load_rows( rows ):
     """ # ON DUPLICATE KEY UPDATE == 짧은 시간에 중복 데이터 발생 시 나중 데이터로 업데이트 처리 옵션
 
     # Airflow UI에 등록한 mysql_default Connection 사용
-    hook = MySqlHook(mysql_conn_id="mysql_default")
+    hook = MySqlHook(mysql_conn_id=READ_ONLY.MY_SQL_CONNECTION_ID)
 
     # 강사님 코드 version
     # for row in rows:
