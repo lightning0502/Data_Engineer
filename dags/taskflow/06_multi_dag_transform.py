@@ -38,7 +38,7 @@ def multi_dag_transform():
     _trigger = TriggerDagRunOperator(
         task_id = "trigger_load",
         trigger_dag_id = "06_multi_dag_load",        # DAG 구동하겠다 지정
-        conf    = { "json_path" : _path_csv },        # DAG 구동시 전달할 데이터 구성        
+        conf    = { "csv_path" : _path_csv },        # DAG 구동시 전달할 데이터 구성        
         trigger_run_id = "from__{{ run_id }}",       # 누가 3번 dag를 가동시키는지 트리거 원인(시작) id
         skip_when_already_exists=True,               # 위에서 설정한 run_id가 이미 존재하면 생략
         logical_date=None,                           # 별도의 논리적 날짜 세팅 x (run_id에 이미 존재함)

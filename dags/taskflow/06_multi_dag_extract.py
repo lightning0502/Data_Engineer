@@ -27,13 +27,13 @@ def multi_dag_extract():
         return _path
 
 
-    json_path = _extract_to_path()
+    _json_path = _extract_to_path()
     
     # TriggerDagRunOperator를 이용하여 다음 DAG 가동
-    trigger = TriggerDagRunOperator(
+    _trigger = TriggerDagRunOperator(
         task_id = "trigger_transform",
         trigger_dag_id = "06_multi_dag_transform",   # 2번 DAG 구동하겠다 지정
-        conf    = { "json_path" : json_path },       # DAG 구동시 전달할 데이터 구성        
+        conf    = { "json_path" : _json_path },       # DAG 구동시 전달할 데이터 구성        
         trigger_run_id = "from__{{ run_id }}",       # 누가 2번 dag를 가동시키는지 트리거 원인(시작) id
         skip_when_already_exists=True,               # 위에서 설정한 run_id가 이미 존재하면 생략
         logical_date=None,                           # 별도의 논리적 날짜 세팅 x (run_id에 이미 존재함)
@@ -42,7 +42,7 @@ def multi_dag_extract():
     )
 
     # 의존성
-    json_path >> trigger
+    _json_path >> _trigger
 
     pass
 
