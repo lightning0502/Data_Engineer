@@ -19,6 +19,19 @@ class __ReadOnlyConfig:
     SCHEDULE_MONTHLY : str = "@monthly"
     SCHEDULE_YEARLY : str = "@yearly"
 
+    # 센서 데이터를 담은 테이블 생성 쿼리
+    CREATE_SENSOR_TABLE = """
+        CREATE TABLE IF NOT EXISTS sensor_readings (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            sensor_id VARCHAR(50) NOT NULL,
+            timestamp DATETIME NOT NULL,
+            temperature_c FLOAT NOT NULL,
+            temperature_f FLOAT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_sensor_timestamp (sensor_id, timestamp)
+        );
+    """
+
     # 기본값 설정
     ARGS_OPTION = {
         "owner" : "AI-CP2-12-SUN",
