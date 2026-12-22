@@ -27,7 +27,7 @@ class __ReadOnlyConfig:
     SCHEDULE_YEARLY : str = "@yearly"
 
     # 센서 데이터를 담은 테이블 생성 쿼리
-    CREATE_SENSOR_TABLE = """
+    CREATE_SENSOR_TABLE : str = """
         CREATE TABLE IF NOT EXISTS sensor_readings (
             id INT AUTO_INCREMENT PRIMARY KEY,
             sensor_id VARCHAR(50) NOT NULL,

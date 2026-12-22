@@ -1,0 +1,4 @@
+sensor_id,timestamp,temperature_c,temperature_f
+oven-sensor-01,2026-12-22 04:22:54,150.0,302.0
+oven-sensor-02,2026-12-22 04:22:54,145.0,293.0
+oven-sensor-03,2026-12-22 04:22:54,200.0,392.0

@@ -10,19 +10,6 @@ import json
 - 테이블 생성 sql등 필요한 사전 데이터, 쿼리문등 준비
 '''
 
-# 센서 데이터를 담은 테이블 생성 쿼리
-CREATE_SENSOR_TABLE = """
-CREATE TABLE IF NOT EXISTS sensor_readings (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    sensor_id VARCHAR(50) NOT NULL,
-    timestamp DATETIME NOT NULL,
-    temperature_c FLOAT NOT NULL,
-    temperature_f FLOAT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_sensor_timestamp (sensor_id, timestamp)
-);
-"""
-
 def transform_rows( rows ):
     # 섭씨 온도값 => 공식 => 화씨 온도값 계산후 세팅
     # 공식 : °F = (°C × 1.8) + 32
@@ -159,3 +146,8 @@ def json_to_csv ( _json_data ):
     pd.DataFrame( _rows_data, columns=READ_ONLY.COLUMNS_ARRAY ).to_csv( _csv_path, index=False)
 
     return str(_csv_path)
+
+
+def load_csv ( _csv_path ):
+    # CSV -> df -> list[dict] + DB 저장
+    load_rows( pd.read_csv( Path(_csv_path) ).to_dict("records") )

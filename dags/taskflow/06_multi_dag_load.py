@@ -4,6 +4,7 @@ import pendulum
 from datetime import timedelta
 from airflow.sdk import dag, task, get_current_context
 from common.readonly import READ_ONLY
+from common.sensor import load_csv
 
 # SQL 관련 오퍼레이터 획득
 from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
@@ -20,9 +21,32 @@ from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
 )
 
 def multi_dag_load():
-    def _load( context ):
-        pass
+    create_db_table = SQLExecuteQueryOperator(
+        task_id = "create_table_task",
+        conn_id = "mysql_default",
+        sql     = READ_ONLY.CREATE_SENSOR_TABLE
+    )
 
+    @task(task_id="load")
+    def _load():
+        # csv path 획득
+        _conf = get_current_context()["dag_run"].conf or {}
+        _csv_path = _conf.get("csv_path")  # 06_multi_dag_transform에서 넘긴 키 이름과 동일해야 함
+
+        if not _csv_path:
+            raise ValueError("dag_run.conf에 '_csv_path' 값이 없습니다.")
+
+        else:
+            print(f"CSV 결과물이 저장된 경로 : {_csv_path}")
+
+
+        # 저장
+        load_csv( _csv_path )
+        pass
+    
+
+    # 의존성
+    create_db_table >> _load()
     pass
 
 

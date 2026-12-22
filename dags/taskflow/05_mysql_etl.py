@@ -5,7 +5,7 @@ import pendulum
 from datetime import timedelta
 from airflow.sdk import dag, task, get_current_context
 from common.readonly import READ_ONLY
-from common.sensor import extract_rows, transform_rows, load_rows, CREATE_SENSOR_TABLE
+from common.sensor import extract_rows, transform_rows, load_rows
 
 # SQL 관련 오퍼레이터 획득
 from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
@@ -32,7 +32,7 @@ def mysql_etl():
     create_db_table = SQLExecuteQueryOperator(
         task_id = "create_table_task",
         conn_id = "mysql_default",
-        sql     = CREATE_SENSOR_TABLE
+        sql     = READ_ONLY.CREATE_SENSOR_TABLE
     )
 
     @task(task_id="extract")
