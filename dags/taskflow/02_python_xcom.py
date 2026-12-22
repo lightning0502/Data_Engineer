@@ -10,7 +10,7 @@ from common.readonly import READ_ONLY
         description = "02_python_xcom",
         default_args = READ_ONLY.ARGS_OPTION.copy(), # 원본 딕셔너리 오염 방지용 복사본 전달
         schedule = READ_ONLY.SCHEDULE_DAILY,
-        start_date = pendulum.datetime(2026, 12, 20, tz=READ_ONLY.TIME_ZONE_SEOUL),
+        start_date = pendulum.datetime(2026, 12, 20, tz=READ_ONLY.KST),
         catchup = False, # 스케쥴러 시작일 이후 누락된 Task들을 자동 소급 처리 여부 설정
         tags = ["basic", "python", "xcom"]
 )
@@ -38,7 +38,7 @@ def basic_bash():
         yyyymmdd = _context.get("ds_nodash") or base_date.strftime("%Y%m%d")
 
         # KST 시간대로 base_date값 출력
-        kst = pendulum.instance(base_date).in_timezone(pendulum.timezone(READ_ONLY.TIME_ZONE_SEOUL))
+        kst = pendulum.instance(base_date).in_timezone(pendulum.timezone(READ_ONLY.KST))
 
         return f"yyyy_mm_dd : {yyyy_mm_dd} / yyyymmdd : {yyyymmdd} / kst : {kst} / run ID : {_run_id} / task_date_print : {_task_instance}"
 

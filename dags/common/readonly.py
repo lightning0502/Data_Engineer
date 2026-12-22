@@ -1,6 +1,12 @@
 # /opt/airflow/dags/common/readonly.py
 from dataclasses import dataclass
 from datetime import timedelta
+import pendulum
+from typing import ClassVar
+
+# from dataclasses import dataclass, field
+#     KST : pendulum.Timezone = field(default_factory=lambda: pendulum.timezone("Asia/Seoul"))
+    
 
 @dataclass(frozen=True)
 class __ReadOnlyConfig:
@@ -8,7 +14,7 @@ class __ReadOnlyConfig:
     RETRY_DEALY_1_MIN : int = 1
 
     # 기본 타임존 설정
-    TIME_ZONE_SEOUL : str = "Asia/Seoul"
+    KST : ClassVar[pendulum.Timezone] = pendulum.timezone("Asia/Seoul")
 
     # 스케줄 프리셋 설정 (수동 실행 / 1회 / 매시간 / 매일 / 매주 / 매월 / 매년), cron 표현식으로 구성 가능함. 정의된 문자열임
     SCHEDULE_NONE : str | None = None

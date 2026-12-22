@@ -15,7 +15,7 @@ from common.readonly import READ_ONLY
         description = "04_basic_branching + TriggerRule",
         default_args = READ_ONLY.ARGS_OPTION.copy(), # 원본 딕셔너리 오염 방지용 복사본 전달
         schedule = READ_ONLY.SCHEDULE_ONCE,
-        start_date = pendulum.datetime(2026, 12, 20, tz=READ_ONLY.TIME_ZONE_SEOUL),
+        start_date = pendulum.datetime(2026, 12, 20, tz=READ_ONLY.KST),
         catchup = False, # 스케쥴러 시작일 이후 누락된 Task들을 자동 소급 처리 여부 설정
         tags = ["basic", "branching", "TriggerRule"]
 )
