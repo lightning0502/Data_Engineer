@@ -155,7 +155,7 @@ def json_to_csv ( _json_data ):
     _rows_data = transform_rows( _rows_data )
 
     # df로 구성 -> CSV로 저장 -> 경로 반환
-    _csv_path = _path.suffix(".csv") # 확장자 변환
+    _csv_path = _path.with_suffix(".csv") # 확장자 변환
     pd.DataFrame( _rows_data, columns=READ_ONLY.COLUMNS_ARRAY ).to_csv( _csv_path, index=False)
 
     return str(_csv_path)
