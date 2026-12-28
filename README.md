@@ -144,26 +144,37 @@
 
 
 # 단계별 배치 경로(File / Batch) + 스트리밍 경로(Stream / Event)
-    1. 발생기
-        - Python + Faker on ECS (Fargate), Python + Faker on ECS (Fargate)
-        - ELK/EFK는 여기서 분리
+1. **발생기**
+   - 배치: `Python + Faker` on `ECS (Fargate)`
+   - 스트리밍: `Python + Faker` on `ECS (Fargate)`
+   - 참고: `ELK` / `EFK`는 발생기가 아니라 수집·검색·시각화 스택으로 분리
 
-    2. 수집
-        - 버퍼, 묶음·압축 후 직접 업로드 (또는 Fluent Bit·Airflow), Kinesis Data Streams → Firehose (또는 MSK → Firehose, 일반 Kafka → Kafka Connect)
-        - Firehose가 버퍼링 + Parquet/ORC 변환
+2. **수집 / 버퍼**
+   - 배치: 묶음·압축 후 직접 업로드 (또는 `Fluent Bit` · `Airflow`)
+   - 스트리밍: `Kinesis Data Streams` → `Firehose` (또는 `MSK` → `Firehose`, 일반 `Kafka` → `Kafka Connect`)
+   - 참고: `Firehose`가 버퍼링 + `Parquet` / `ORC` 변환 담당
 
-    3. Bronze
-        - S3 (bronze/) 원본 적재, S3 (bronze/) + (선택) OpenSearch 분기
-        - Batch와 Streaming 합류 지점
+3. **Bronze (원본 적재)**
+   - 배치: `S3 (bronze/)` 원본 적재
+   - 스트리밍: `S3 (bronze/)` 원본 적재 + *(선택)* `OpenSearch` 분기
+   - 참고: Batch와 Streaming이 처음 합류하는 지점
 
-    4. 가공 (Airflow 제어)
-        - Pandas / Polars / Spark, 좌동, 실시간이면 Spark Streaming·Flink 등
-        - 정제 → Silver, 집계 → Gold
+4. **가공 (`Airflow` 제어)**
+   - 배치: `Pandas` / `Polars` / `Spark`
+   - 스트리밍: `Pandas` / `Polars` / `Spark` *(실시간 처리면 `Spark Streaming` · `Flink` 등)*
+   - 참고: 정제(`Bronze → Silver`), 집계(`Silver → Gold`)
 
-    5. Silver
-        - Gold, S3 (silver/, gold/), (좌동)
-        - 컬럼형 포맷(Parquet/Iceberg) + 파티션
+5. **Silver (정제 데이터)**
+   - 배치: `S3 (silver/)` — 스키마 정리·중복 제거
+   - 스트리밍: `S3 (silver/)` — 배치와 동일 계층으로 저장
+   - 포맷: 컬럼형 포맷(`Parquet` / `Iceberg`) + 파티션
 
-    6. 서빙
-        - 시각화, Athena → BI (QuickSight, Superset 등), OpenSearch → Dashboards (별도 적재 필요)
-        - 로그 실시간 검색과 분석 SQL 역할 분리
+6. **Gold (집계 데이터)**
+   - 배치: `S3 (gold/)` — 비즈니스 지표·대시보드용 집계
+   - 스트리밍: `S3 (gold/)` — 배치와 동일 계층으로 저장
+   - 포맷: 컬럼형 포맷(`Parquet` / `Iceberg`) + 파티션
+
+7. **서빙 / 시각화**
+   - 분석 SQL(배치·집계): `Athena` → BI (`QuickSight`, `Superset` 등)
+   - 로그 실시간 검색(스트리밍): `OpenSearch` → Dashboards *(S3 직접 조회가 안 되므로 별도 적재 필요)*
+   - 참고: 로그 실시간 검색과 분석 SQL의 역할 분리
