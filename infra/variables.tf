@@ -15,3 +15,7 @@ variable "public_subnet_cidr" {
     description = "multi-AZ를 2개로 지정"
     type = list(string)
 }
+
+variable "log_retention_7_days" {
+    default = 7
+}

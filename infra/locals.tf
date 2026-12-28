@@ -50,7 +50,7 @@ locals {
     #     # d = "${local.default_seoul_region}d"
     # }
     availability_zones = slice(
-        data.aws_availability_zones.check_multi_az, 0, length(var.public_subnet_cidr)
+        data.aws_availability_zones.check_multi_az.names, 0, length(var.public_subnet_cidr)
     )
 
     # ECR 클러스터 이름
