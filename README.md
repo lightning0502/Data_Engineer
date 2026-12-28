@@ -2,6 +2,7 @@
     - airflow 기본 구성 습득
     - 사용법 습득
 
+
 # 세팅
     - Dockerfile, package Documents, Docker-compose로 구성
 
@@ -12,12 +13,14 @@
     - 모듈 설치
         pip install apache-airflow-providers-amazon boto3>=1.35
 
+
 # Dashboard
     http://localhost:8080
 
     ID : admin
     PW : 아래 명령어 확인하기
     # docker compose exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated
+
 
 # Airflow 버전별 Task 구성 특징
     - 1.X : task 구성은 오퍼레이터 중심
@@ -82,26 +85,23 @@
         etc...
 
     -  로그 발생기 + 데이터파이프라인 연결
-            Data Source Simulator
-        Fargate + Python/Faker /  E`L`K, E`F`K
-                      │ <- (다양한 출력 방향으로 전개)
-    ┌─────────────────┼─────────────────┐
-    │                 │                 │
-    ▼                 ▼                 ▼
-    S3              Kinesis            Kafka
-File/Batch         AWS Stream       Event Stream
-    │                 │                 │
-    └───────────────┬─┴─────────────────┘
-                    ▼
-               Bronze Layer
-                    │
-            ETL / ELT Processing
-           Pandas / Polars / Spark   <- Ai에게 요청해서 구성, 챕터 4에서 진행
-                    │
-                  Silver
-                    │
-                   Gold
-                    │
-            Athena / OpenSearch / BI
-    
-    - Fargate(python + ECS) -> Kinesis -> Firehose -> S3 (bronze layer)
+            [ Data Source Simulator ]
+        Fargate + Python + ECS / Faker / ELK, EFK 등 다양한 출력으로 전개
+                          │
+        ┌─────────────────┼─────────────────┐
+        S3             Kinesis            Kafka
+    File/Batch        AWS Stream       Event Stream
+        └─────────────────┼─────────────────┘
+                      Firehose
+                          │
+                        [ S3 ] (IO 발생하므로 압축 또는 데이터 붙이는 등의 최적화 필요)
+                     Bronze Layer
+                          │
+                  ETL / ELT Processing
+                Pandas / Polars / Spark (AI 바이브코딩으로 구성)
+                          │
+                      Silver Layer
+                          │
+                      Gold Layer
+                          │
+                Athena / OpenSearch / BI
