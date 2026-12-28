@@ -84,24 +84,86 @@
         malformed_json
         etc...
 
-    -  로그 발생기 + 데이터파이프라인 연결
-            [ Data Source Simulator ]
-        Fargate + Python + ECS / Faker / ELK, EFK 등 다양한 출력으로 전개
-                          │
-        ┌─────────────────┼─────────────────┐
-        S3             Kinesis            Kafka
-    File/Batch        AWS Stream       Event Stream
-        └─────────────────┼─────────────────┘
-                      Firehose
-                          │
-                        [ S3 ] (IO 발생하므로 압축 또는 데이터 붙이는 등의 최적화 필요)
-                     Bronze Layer
-                          │
-                  ETL / ELT Processing
-                Pandas / Polars / Spark (AI 바이브코딩으로 구성)
-                          │
-                      Silver Layer
-                          │
-                      Gold Layer
-                          │
-                Athena / OpenSearch / BI
+
+# 로그 발생기 + 데이터파이프라인 연결
+                       [ Data Source Simulator ]
+                    ECS (Fargate) + Python + Faker
+              (optional collector : Fluent Bit / Logstash)
+                                   |
+       +---------------------------+---------------------------+
+       |                           |                           |
+       v                           v                           v
+[File / Batch]              [Event Stream]                [AWS Stream]
+  Batch File              Kafka / Amazon MSK          Kinesis Data Streams
+ (gzip/bundle)                     |                           |
+       |                 +---------+---------+                 |
+       |              (Self)               (MSK)               |
+       |                 |                   |                 v
+       |                 v                   |     +-----------------------+
+       |           Kafka Connect             +---->| Amazon Data Firehose  |
+       |             (S3 Sink)                     |  Buffer/GZIP/Parquet  |
+       |                 |                         |   (or ORC convert)    |
+       |                 |                         +-----+-----------+-----+
+       +-----------------+-------------------------------+           |
+                         |                                           | (optional
+                         v                                           |  direct
+           +---------------------------+                             |  index)
+           |   S3  [ Bronze Layer ]    |                             |
+           |  Raw Data (Batch+Stream)  |                             |
+           +-------------+-------------+                             |
+                         |                                           |
+                         v                                           |
+           +---------------------------+                             |
+           |   ETL / ELT Processing    |                             |
+           |  Airflow (Orchestration)  |                             |
+           |  Pandas / Polars / Spark  |                             |
+           +-------------+-------------+                             |
+                         |                                           |
+                         v                                           |
+           +---------------------------+                             |
+           |   S3  [ Silver Layer ]    |                             |
+           |  Cleaned / Deduplicated   |                             |
+           |   (Parquet / Iceberg)     |                             |
+           +-------------+-------------+                             |
+                         |                                           |
+                         v                                           |
+           +---------------------------+                             |
+           |    S3  [ Gold Layer ]     |                             |
+           |    Business Aggregates    |                             |
+           |   (Parquet / Iceberg)     |                             |
+           +-------------+-------------+                             |
+                         |                                           |
+           +-------------+-------------+                             |
+           |                           |                             |
+           v                           v (ETL sync / load)           v
+   [ Amazon Athena ]                   +---------------------> [ OpenSearch ]
+           |                                                         |
+           v                                                         v
+   [ BI Dashboards ]                                      [ Dashboards / Kibana ]
+(QuickSight / Superset)                                         (ELK / EFK)
+
+
+# 단계별 배치 경로(File / Batch) + 스트리밍 경로(Stream / Event)
+    1. 발생기
+        - Python + Faker on ECS (Fargate), Python + Faker on ECS (Fargate)
+        - ELK/EFK는 여기서 분리
+
+    2. 수집
+        - 버퍼, 묶음·압축 후 직접 업로드 (또는 Fluent Bit·Airflow), Kinesis Data Streams → Firehose (또는 MSK → Firehose, 일반 Kafka → Kafka Connect)
+        - Firehose가 버퍼링 + Parquet/ORC 변환
+
+    3. Bronze
+        - S3 (bronze/) 원본 적재, S3 (bronze/) + (선택) OpenSearch 분기
+        - Batch와 Streaming 합류 지점
+
+    4. 가공 (Airflow 제어)
+        - Pandas / Polars / Spark, 좌동, 실시간이면 Spark Streaming·Flink 등
+        - 정제 → Silver, 집계 → Gold
+
+    5. Silver
+        - Gold, S3 (silver/, gold/), (좌동)
+        - 컬럼형 포맷(Parquet/Iceberg) + 파티션
+
+    6. 서빙
+        - 시각화, Athena → BI (QuickSight, Superset 등), OpenSearch → Dashboards (별도 적재 필요)
+        - 로그 실시간 검색과 분석 SQL 역할 분리
