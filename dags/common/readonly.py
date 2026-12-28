@@ -39,6 +39,10 @@ class __ReadOnlyConfig:
         );
     """
 
+    # JSON 타입 입력 : {"region_name" : "ap-northeast-2"}
+    AWS_CONNECT_ID = "aws_default"
+    AWS_BUCKET_NAME = "ai-cp2-12-bucket"
+
     # 데이터 위치 지정, 컨테이너 위치를 고려하여 호스트 PC와 공유해야 노출 됨
     DATA_PATH : ClassVar[Path] = Path("/opt/airflow/data")
 
