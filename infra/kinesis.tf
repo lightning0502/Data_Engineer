@@ -1,0 +1,1 @@
+# log data를 직접 받아서 스트리밍 처리(shard 설정 -> 전용 회선)하여 firehose로 전달
