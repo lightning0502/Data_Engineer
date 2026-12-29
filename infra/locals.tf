@@ -65,6 +65,14 @@ locals {
     # Cloudwatch 로그 그룹
     cloudwatch_log_group_name = "/ecs/${local.readonly_name}"
 
+    # ECS task mode
+    ecr_task_mode = {
+        awsvpc = "awsvpc" # Task마다 독립적인 ENI, private IP, SG등을 할당 -> 고유하게 작동하도록 보장
+        bridge = "bridge" # Docker 브릿지 네트워크 사용
+        host = "host" # EC2 host 네트워크 공유
+        none = "none" # 사용 안 함
+    }
+
     ### EC2 instance 유형 #########################################################################
     ec2 = {
         # T2 계열 (구세대 범용 버스터블 - 프리티어 실습용)

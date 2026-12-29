@@ -19,3 +19,19 @@ variable "public_subnet_cidr" {
 variable "log_retention_7_days" {
     default = 7
 }
+
+# Fargate only
+variable "ecs_task_cpu" {
+    default = "512"
+    description = "instance type이 아니라 순수 용량 (0.5 vCPU)"
+}
+
+variable "ecs_task_memory" {
+    default = "1024"
+    description = "Mib"
+}
+
+variable "ecs_image_tag" {
+    default = "latest"
+    description = "image tag -> latest version"
+}
