@@ -60,6 +60,10 @@ class Settings:
     run_id: str
     seed: int | None
 
+    # [ BRONZE ] Kinesis member variable
+    kinesis_enabled : bool
+    kinesis_stream_name : str
+
     # 인스턴스 없이 Settings.from_env() 형태로 호출 가능하게 선언
     @classmethod
     # cls : @classmethod로 정의 => Python이 자동으로 전달하는 클래스 자신을 의미  => Settings 클레스를 의미
@@ -114,6 +118,12 @@ class Settings:
         seed_raw = _env("SEED", "")
         # seed가 있으면 정수로 변환하고 없으면 None 사용
         seed = int(seed_raw) if seed_raw else None
+
+        # [ BRONZE ] kinesis 환경변수 할당
+        kinesis_enabled = _env_bool("KINESIS_ENABLED", False)
+        kinesis_stream_name = _env("KINESIS_STREAM_NAME", "")
+        if kinesis_enabled and not kinesis_stream_name:
+            raise ValueError("KINESIS_STREAM_NAME은 KINESIS_ENABLED : true 일 때, 필수값 입니다.")
 
         # 검증이 끝난 환경변수 값으로 Settings 객체 생성 -> 클레스에 인자 넣어서 객체 생성
         return cls(

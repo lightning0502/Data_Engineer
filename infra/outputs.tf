@@ -34,3 +34,17 @@ output "ecs_task_definition_arn" {
 output "public_subnet_ids_csv" {
     value = join(",", aws_subnet.public_subnet[*].id)
 }
+
+# [ BRONZE ]
+output "kinesis_stream_name" {
+    value = aws_kinesis_stream.kds_log.name
+}
+output "kinesis_stream_arn" {
+    value = aws_kinesis_stream.kds_log.arn
+}
+output "firehose_name" {
+    value = aws_kinesis_firehose_delivery_stream.log.name
+}
+output "s3_bucket_name" {
+    value = aws_s3_bucket.data.bucket
+}
