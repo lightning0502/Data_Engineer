@@ -132,38 +132,46 @@ Fargate(python+ecs등) -> Kinesis -> firehose -> S3(Bronze Layer)
     - ECR Image push
 
 
-# 로그 제너레이터 구조
+# 로그 제너레이터 + Infra 구조
 ```
 /
-    L generator
-    L app                     # 실제 제너레이터 구성 코드
-        L domains
-        L __init__.py
-        L ecommerce.py        # 이커머스 도메인 제너레이터
-        L finance.py          # 금융 도메인 제너레이터
-        L game.py             # 게임 도메인 제너레이터
-        L smartfactory.py     # 스마트팩토리 도메인 제너레이터
-        L __init__.py
-        L main.py               # 전체 실행, 제어 담당, 엔트리포인트
-        L config.py             # 환경변수, 설정등 관리 담당
-        L common.py             # 공통 로그 필드 생성
-        L corruption.py         # 오염 데이터 생성
-        L traffic.py            # 데이터 발생 속도 제어
-        L output.py             # 데이터 출력 및 전송 -> 파이프 연결
-    L Dockerfile              # 이미지 구성을 위한 도커파일
-    L requirements.txt        # 설치 패키지
+    ├ generator/
+    │   └ app/                     # 실제 제너레이터 구성 코드
+    │      ├ __init__.py
+    │      ├ main.py               # 전체 실행, 제어 담당, 엔트리포인트
+    │      ├ config.py             # 환경변수, 설정등 관리 담당
+    │      ├ common.py             # 공통 로그 필드 생성
+    │      ├ corruption.py         # 오염 데이터 생성
+    │      ├ traffic.py            # 데이터 발생 속도 제어
+    │      ├ output.py             # 데이터 출력 및 전송 -> 파이프 연결
+    │      │
+    │      └ domains/
+    │          ├ __init__.py
+    │          ├ ecommerce.py        # 이커머스 도메인 제너레이터
+    │          ├ finance.py          # 금융 도메인 제너레이터
+    │          ├ game.py             # 게임 도메인 제너레이터
+    │          └ smartfactory.py     # 스마트팩토리 도메인 제너레이터
+    │
+    ├ Dockerfile              # 이미지 구성을 위한 도커파일
+    ├ requirements.txt        # 설치 패키지
+    │
+    ├ infra/
+    │   ├ variables.tf
+    │   ├ version.tf
+    │   ├ provider.tf
+    │   ├ locals.tf
+    │   ├ securitygroup.tf
+    │   ├ vpc.tf
+    │   ├ iam.tf
+    │   ├ logs.tf
+    │   ├ ecr.tf                # 로그 생성기를 가진 이미지를 저장하는 저장소
+    │   ├ output.tf
+    │   └ ecs.tf                # Cluster 구성 -> 이미지를 가져와서 컨테이너가 구동되는 실행 환경(fargate)을 제공
+    │                           -> 1회성 (서버리스, 상시 운영하지 않음 -> 사용한 만큼 내는 저렴한 비용)
+    │
+    ├ output/                       # 생성된 log data
+    └ script/
+        ├ run-generator.bat | sh    # setup이 ECR에 올려둔 이미지를 ECS(Fargate)에서 실행해 로그를 생성하는 스크립트
+        ├ run-local.bat | sh        # 명령어에 인자값을 넣어서 local PC에서 log 생성하는 스크립트
+        └ setup.bat | sh            # Terraform 인프라 생성 + ECR 로그인 + Docker 이미지 빌드 및 ECR 푸시 (초기 세팅)
 ```
-
-# infra 구성도
-    - variables.tf
-    - version.tf
-    - provider.tf
-    - locals.tf
-    - securitygroup.tf
-    - vpc.tf
-    - iam.tf
-    - logs.tf
-    - ecr.tf                # 로그 생성기를 가진 이미지를 저장하는 저장소
-    - ecs.tf                # Cluster 구성 -> 이미지를 가져와서 컨테이너가 구동되는 실행 환경(fargate)을 제공
-                                -> 1회성 (서버리스, 상시 운영하지 않음 -> 사용한 만큼 내는 저렴한 비용)
-    - output.tf
