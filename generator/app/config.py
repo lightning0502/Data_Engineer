@@ -142,4 +142,8 @@ class Settings:
             environment                     =_env("ENVIRONMENT", "simulation"),
             run_id                          =_env("RUN_ID", "manual"),
             seed                            =seed,
+
+            # [ BRONZE ] Kinesis 설정값 전달
+            kinesis_enabled                 =kinesis_enabled,
+            kinesis_stream_name             =kinesis_stream_name,
         )
