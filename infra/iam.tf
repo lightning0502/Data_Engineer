@@ -7,7 +7,6 @@ data "aws_iam_policy_document" "ecs_task_assume" {
             effect = "Allow" # 허가
             actions = [ "sts:AssumeRole"]
 
-            # EKS 서비스에서만 해당 역활을 사용하도록 허가
             principals {
             type = "Service"
             identifiers = ["ecs-tasks.amazonaws.com"]
@@ -29,3 +28,65 @@ resource "aws_iam_role_policy_attachment" "ecs_attachment" {
     # AWS가 사전에 정의한 정책(AmazonECSTaskExecutionRolePolicy)을 연결하여 모든 권한 획득
     policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
+
+
+# [ BRONZE ] Firehose 기본 role / policy 추가
+data "aws_iam_policy_document" "firehose_assume" {
+    statement {
+            effect = "Allow" # 허가
+            actions = [ "sts:AssumeRole"]
+
+            principals {
+                type = "Service"
+                identifiers = ["firehose.amazonaws.com"]
+        }
+    }
+}
+resource "aws_iam_role" "firehose_role" {
+    name = "${local.project_name}-firehose-role" # 고유한 값 필요
+    assume_role_policy = data.aws_iam_policy_document.firehose_assume.json
+}
+
+# Firehose 입력은 Kinesis, 출력은 S3(저장 / 전송) 권한 설정
+data "aws_iam_policy_document" "kinesis_firehose_s3_policy" {
+    # Kinesis read
+    statement {
+        effect = "Allow" # 허가
+        actions = [
+            "kinesis:DescribeStream",
+            "kinesis:GetShardIterator",
+            "kinesis:GetRecords",
+            "kinesis:ListShards"
+        ]
+
+        # 특정 리소스에 대해서만 권한 허가
+        resources = [ aws_kinesis_stream.kds_log.arn ]
+    }
+
+    # S3 write
+    statement {
+        effect = "Allow" # 허가
+        actions = [
+            "s3:AbortMultipartUpload",
+            "s3:GetBucketLocation",
+            "s3:ListBucket",
+            "s3:PutObject"
+        ]
+        resources = [
+            # 해당 버킷에만 쓰기 권한 
+            aws_s3_bucket.data.arn,
+
+            # 해당 버킷 이하 모든 경로
+            "${aws_s3_bucket.data.arn}/*"
+        ]    
+    }
+}
+
+# Firehose role에 kinesis_firehose_s3_policy를 연결하여 해당 role이 모두 사용되도록 구성
+resource "aws_iam_role_policy" "firehose_policy" {
+    name = "${local.project_name}-kinesis-firehose-s3-policy"
+    role = aws_iam_role.firehose_role.id
+    policy = data.aws_iam_policy_document.kinesis_firehose_s3_policy.json
+}
+
+# ECS task

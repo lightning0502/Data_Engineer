@@ -1,7 +1,8 @@
+# [ BRONZE ]
 # KDS (Kinesis Data Stream) : log data를 직접 받아서 스트리밍 처리(shard 설정 -> 전용 회선)하여 firehose로 전달
 # on-demand : 데이터 트레픽양 예측 못함 => 자동 샤드수를 조정
 # provisioning : 데이터 트레픽양 예측하여서 샤드수 고정
-resource "aws_kinesis_stream" "kds-log" {
+resource "aws_kinesis_stream" "kds_log" {
     name = local.name_kinesis_stream
 
     # 구성 방식

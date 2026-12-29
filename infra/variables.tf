@@ -50,3 +50,13 @@ variable "kinesis_retention_hour" {
     default = 24
     description = "Kinesis data stream -> Firehose에 전송 후 실패 시 데이터 보관 시간값"
 }
+
+variable "firehose_buffer_size" {
+    default = 1
+    description = "최소 1 MiB ~ 최대 128 MiB, 권장 5 MiB, 해당 크기만큼 쌓이면 강제 전송"
+}
+
+variable "firehose_buffer_interval" {
+    default = 60
+    description = "최소 0초 ~ 최대 900초, 권장 300초, 해당 시간동안 대기한 후 강제 전송"
+}

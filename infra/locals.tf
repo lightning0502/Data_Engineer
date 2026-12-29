@@ -53,6 +53,11 @@ locals {
         on_demand   = "ON_DEMAND"   # 트래픽에 맞춰 자동 확장
     }
 
+    firehose_compression_format = {
+        g_zip = "GZIP" # 압축함
+        un_zip = "UNCOMPRESSED" # 원본 그대로
+    }
+
     # availability_zones = {
     #     a = "${local.default_seoul_region}a" 
     #     # b = "${local.default_seoul_region}b" # t2 지원 안 함
