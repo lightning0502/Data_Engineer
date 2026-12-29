@@ -28,7 +28,7 @@ if errorlevel 1 goto :fail
 
 echo.
 echo [2/4] Terraform apply
-terraform -chdir="%INFRA%" apply -auto-approve -var="aws_region=%REGION%"
+terraform -chdir="%INFRA%" apply -auto-approve -var="default_seoul_region=%REGION%"
 if errorlevel 1 goto :fail
 
 rem Read Terraform output via a temp file. This is more reliable on Windows CMD

@@ -12,6 +12,13 @@ ex) .\scripts\run-local.bat finance 60 5 0.02 both 1
 .\scripts\run-local.bat [app_domains.py_이름] [duration_second] [rps_5] [corruption_0.02_2%] [output_both(표준_출력+파일)] [time_scale_1]
 
 
+
+# setting
+    - local PC에서 .\scripts\run-local.bat -> 구동 테스트 OK 필수
+    - 인프라 구성 : terraform plan -> OK 필수
+    - 세팅 .\scripts\setup.bat
+
+
 # AWS Fargate
 - ECS, EKS 내부에서 실행 환경에 대한 선택 옵션
 - 관리 콘솔이 AWS에서는 없음
@@ -170,7 +177,7 @@ Fargate(python+ecs등) -> Kinesis -> firehose -> S3(Bronze Layer)
     │                           -> 1회성 (서버리스, 상시 운영하지 않음 -> 사용한 만큼 내는 저렴한 비용)
     │
     ├ output/                       # 생성된 log data
-    └ script/
+    └ scripts/
         ├ run-generator.bat | sh    # setup이 ECR에 올려둔 이미지를 ECS(Fargate)에서 실행해 로그를 생성하는 스크립트
         ├ run-local.bat | sh        # 명령어에 인자값을 넣어서 local PC에서 log 생성하는 스크립트
         └ setup.bat | sh            # Terraform 인프라 생성 + ECR 로그인 + Docker 이미지 빌드 및 ECR 푸시 (초기 세팅)

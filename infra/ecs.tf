@@ -13,7 +13,7 @@ resource "aws_ecs_task_definition" "ecs_task" {
     # using Fargate
     requires_compatibilities = ["FARGATE"]
 
-    # network : task가 작동할 때 multi-az의 length만큼 번갈아가면서 사용하도록 전달
+    # 각 Fargate 태스크에 전용 네트워크 인터페이스(ENI)와 IP를 붙이는 모드, Multi-AZ 분산은 run-generator.bat이 넘기는 subnets=[%SUBNET_CSV%] 쪽이 담당
     network_mode = local.ecr_task_mode.awsvpc
 
     # 컴퓨팅 용량 지정
@@ -24,7 +24,7 @@ resource "aws_ecs_task_definition" "ecs_task" {
         cpu_architecture = "X86_64"
     }
 
-    # 권한 설정 (ECS 기본, ECR push, cloudwatch log 기록)
+    # 권한 설정 (ECS 기본, ECR pull, cloudwatch log 기록)
     execution_role_arn = aws_iam_role.ecs_role.arn
 
     # 컨테이너 상세 정의서

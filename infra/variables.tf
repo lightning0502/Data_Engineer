@@ -5,13 +5,18 @@ variable "pem_key_name" {
     default = "sun"
 }
 
+variable "default_seoul_region" {
+    type    = string
+    default = "ap-northeast-2" # 1번은 도쿄, 2번은 서울, 3 : 오사카
+}
+
 variable "private_vpc_cidr" {
     default = "10.20.0.0/16"
     description = "VPC CIDR, Fargate 전용"
 }
 
 variable "public_subnet_cidr" {
-    default = ["10.20.1.0/24", "10.20.2.0/24"]
+    default = ["10.0.1.0/24", "10.0.2.0/24"]
     description = "multi-AZ를 2개로 지정"
     type = list(string)
 }

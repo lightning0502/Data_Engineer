@@ -1,24 +1,36 @@
-# # terminal -> terraform plan 명령어에 의한 각종 정보 출력
+# [setup.bat 필수] ECR 저장소 URL (ecr.tf의 리소스 라벨: ecr_generator)
+output "ecr_repository_url" {
+    value = aws_ecr_repository.ecr_generator.repository_url
+}
 
-# # 인프라 구성 후 생성되는 동적 + 변수 값 출력
-# output "common_tags" {
-#     description = "모든 자원에 삽입되는 공용 태그"
-#     value = local.common_tags
-# }
+# [run-generator.bat 필수] ECS 클러스터 이름 (apply 로그 확인: ecs_generator)
+output "ecs_cluster_name" {
+    value = aws_ecs_cluster.ecs_generator.name
+}
 
-# output "azs" {
-#     value       = local.availability_zones
-#     description = "멀티 az 사용값들"
-# }
+# [run-generator.bat 필수] Fargate 보안 그룹 ID (apply 로그 확인: fargate)
+output "security_group_id" {
+    value = aws_security_group.fargate.id
+}
 
-# output "public_ALB_DNS" {
-#     value = aws_lb.public_load_balancer.dns_name
-# }
+# [run-generator.bat 필수] 퍼블릭 서브넷 ID 목록 (vpc.tf 확인: public_subnet)
+output "public_subnet_ids" {
+    value = aws_subnet.public_subnet[*].id
+}
 
-# output "RDS_endpoint" {
-#     value = aws_db_instance.db_instance.endpoint
-# }
+# [run-generator.bat 선택/로그 확인용] CloudWatch 로그 그룹 이름 (locals.tf 확인)
+# 나중에 ecs.tf/cloudwatch.tf 리소스 참조로 바꿔도 됨: aws_cloudwatch_log_group.<라벨>.name
+output "cloudwatch_log_group" {
+    value = local.cloudwatch_log_group_name
+}
 
-# output "RDS_secret_arn" {
-#     value = try( aws_db_instance.db_instance.master_user_secret[0].secret_arn, null )
-# }
+# [run-generator.bat 필수] ecs.tf 코드를 아직 못 봐서 주석 처리해 둠
+# setup.bat 통과에는 영향 없고, run-generator.bat 돌리기 전에 아래 <라벨>만 ecs.tf의
+output "ecs_task_definition_arn" {
+    value = aws_ecs_task_definition.ecs_task.arn
+}
+
+
+output "public_subnet_ids_csv" {
+    value = join(",", aws_subnet.public_subnet[*].id)
+}

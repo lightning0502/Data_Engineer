@@ -14,7 +14,7 @@ echo "[1/4] Terraform init"
 terraform -chdir="$INFRA" init
 
 echo "[2/4] Terraform apply"
-terraform -chdir="$INFRA" apply -auto-approve -var="aws_region=$REGION"
+terraform -chdir="$INFRA" apply -auto-approve -var="default_seoul_region=$REGION"
 
 REPO="$(terraform -chdir="$INFRA" output -raw ecr_repository_url)"
 REGISTRY="${REPO%%/*}"
