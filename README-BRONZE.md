@@ -60,3 +60,7 @@
         ├ firehose.tf       # new!
         ├ s3.tf             # new!
         └ ecs.tf
+
+
+# 패키지 추가
+    - boto3 : ECS task -> Kinesis 전송에 필요한 부분임

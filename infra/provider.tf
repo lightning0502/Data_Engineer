@@ -11,3 +11,8 @@ provider "aws" {
 data "aws_availability_zones" "check_multi_az" {
   	state = "available"
 }
+
+# [ BRONZE ]
+data "aws_caller_identity" "bronze" {
+    
+}
