@@ -27,6 +27,9 @@ resource "aws_ecs_task_definition" "ecs_task" {
     # 권한 설정 (ECS 기본, ECR pull, cloudwatch log 기록)
     execution_role_arn = aws_iam_role.ecs_role.arn
 
+    # [ BRONZE ] container 내부에서 python이 가동되어 log data를 Kinesis로 전송하는 권한
+    task_role_arn = aws_iam_role.ecs_task_kinesis.arn
+
     # 컨테이너 상세 정의서
     container_definitions = jsonencode([
         {
@@ -49,7 +52,13 @@ resource "aws_ecs_task_definition" "ecs_task" {
                 { name = "TIMEZONE", value = "Asia/Seoul" },
                 { name = "FAKER_LOCALE", value = "ko_KR" },
                 { name = "ENVIRONMENT", value = "simulation" },
-                { name = "RUN_ID", value = "manual" }
+                { name = "RUN_ID", value = "manual" },
+
+                # [ BRONZE ] Kinesis 기능 활성화
+                { name = "KINESIS_ENABLED", value = "true" },
+
+                # [ BRONZE ] Data Put을 위해 Kinesis 이름 추가
+                { name = "KINESIS_STREAM_NAME", value = aws_kinesis_stream.kds_log.name }
             ]
 
             # Cloudwatch에 대한 log 전송 설정

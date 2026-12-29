@@ -59,7 +59,7 @@ data "aws_iam_policy_document" "kinesis_firehose_s3_policy" {
             "kinesis:ListShards"
         ]
 
-        # 특정 리소스에 대해서만 권한 허가
+        # 특정 리소스(target)에 대해서만 권한 허가
         resources = [ aws_kinesis_stream.kds_log.arn ]
     }
 
@@ -89,4 +89,29 @@ resource "aws_iam_role_policy" "firehose_policy" {
     policy = data.aws_iam_policy_document.kinesis_firehose_s3_policy.json
 }
 
-# ECS task
+# ECS task -> Kinesis 로그 전송(write) 관련 role & policy 추가
+resource "aws_iam_role" "ecs_task_kinesis" {
+    name = "${local.project_name}-ecs-task-kinesis"
+    assume_role_policy = data.aws_iam_policy_document.ecs_task_assume.json
+}
+
+# Kinesis 데이터를 put하는 권한
+# Firehose 입력은 Kinesis, 출력은 S3(저장 / 전송) 권한 설정
+data "aws_iam_policy_document" "ecs_task_kinesis" {
+    # Kinesis write
+    statement {
+        effect = "Allow" # 허가
+        actions = [
+            "kinesis:PutRecords",
+            "kinesis:PutRecord",
+        ]
+
+        # 특정 리소스(target)에 대해서만 권한 허가
+        resources = [ aws_kinesis_stream.kds_log.arn ]
+    }
+}
+resource "aws_iam_role_policy" "ecs_task_kinesis" {
+    name = "${local.project_name}-ecs-task-kinesis-write"
+    role = aws_iam_role.ecs_task_kinesis.id
+    policy = data.aws_iam_policy_document.ecs_task_kinesis.json
+}
