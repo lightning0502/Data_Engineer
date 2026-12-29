@@ -43,6 +43,16 @@ locals {
 
     default_seoul_region = "ap-northeast-2" # 1번은 도쿄, 2번은 서울, 3 : 오사카
 
+    # [ BRONZE ]
+    name_kinesis_stream = "${local.project_name}-kinesis"
+    name_firehose = "${local.project_name}-firehose"
+
+    # Kinesis stream 구성 방식
+    kinesis_stream_mode = {
+        provisioned = "PROVISIONED" # 샤드 수 직접 지정
+        on_demand   = "ON_DEMAND"   # 트래픽에 맞춰 자동 확장
+    }
+
     # availability_zones = {
     #     a = "${local.default_seoul_region}a" 
     #     # b = "${local.default_seoul_region}b" # t2 지원 안 함

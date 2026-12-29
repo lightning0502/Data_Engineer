@@ -33,10 +33,20 @@ variable "ecs_task_cpu" {
 
 variable "ecs_task_memory" {
     default = "1024"
-    description = "Mib"
+    description = "Mib" # 1Mib == 1초당 1,000개의 레코드
 }
 
 variable "ecs_image_tag" {
     default = "latest"
     description = "image tag -> latest version"
+}
+
+variable "kinesis_shard_count" {
+    default = 1
+    description = "Kinesis data stream shard count"
+}
+
+variable "kinesis_retention_hour" {
+    default = 24
+    description = "Kinesis data stream -> Firehose에 전송 후 실패 시 데이터 보관 시간값"
 }
