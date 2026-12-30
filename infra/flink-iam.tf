@@ -1,0 +1,1 @@
+# 권한 관련 (Flink, Firehose, Kinesis) + 역할

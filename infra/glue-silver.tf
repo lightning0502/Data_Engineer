@@ -1,0 +1,1 @@
+# Glue Data base, Table(schema) 구성
