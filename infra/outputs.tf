@@ -37,13 +37,13 @@ output "public_subnet_ids_csv" {
 
 # [ BRONZE ]
 output "kinesis_stream_name" {
-    value = aws_kinesis_stream.kds_log.name
+    value = aws_kinesis_stream.bronze_log.name
 }
 output "kinesis_stream_arn" {
-    value = aws_kinesis_stream.kds_log.arn
+    value = aws_kinesis_stream.bronze_log.arn
 }
 output "firehose_name" {
-    value = aws_kinesis_firehose_delivery_stream.log.name
+    value = aws_kinesis_firehose_delivery_stream.bronze_log.name
 }
 output "s3_bucket_name" {
     value = aws_s3_bucket.data.bucket

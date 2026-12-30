@@ -43,9 +43,16 @@ locals {
 
     default_seoul_region = "ap-northeast-2" # 1번은 도쿄, 2번은 서울, 3 : 오사카
 
-    # [ BRONZE ]
-    name_kinesis_stream = "${local.project_name}-kinesis"
-    name_firehose = "${local.project_name}-firehose"
+    name_kinesis_stream = {
+        bronze = "${local.project_name}-kinesis-bronze"
+        silver = "${local.project_name}-kinesis-silver"
+        reject = "${local.project_name}-kinesis-silver-reject"
+    }
+    name_firehose = {
+        bronze = "${local.project_name}-firehose-bronze"
+        silver = "${local.project_name}-firehose-silver"
+        reject = "${local.project_name}-firehose-silver-reject"
+    }
 
     # Kinesis stream 구성 방식
     kinesis_stream_mode = {
@@ -56,6 +63,20 @@ locals {
     firehose_compression_format = {
         g_zip = "GZIP" # 압축함
         un_zip = "UNCOMPRESSED" # 원본 그대로
+    }
+
+    # "Kinesis data stream shard count"
+    kinesis_shard_count = {
+        bronze = 1
+        silver = 2
+        reject = 1
+    }
+
+    # "Kinesis data stream -> Firehose에 전송 후 실패 시 데이터 보관 시간값"
+    kinesis_retention_hour = {
+        bronze = 24
+        silver = 48
+        reject = 32
     }
 
     # availability_zones = {

@@ -58,7 +58,7 @@ resource "aws_ecs_task_definition" "ecs_task" {
                 { name = "KINESIS_ENABLED", value = "true" },
 
                 # [ BRONZE ] Data Put을 위해 Kinesis 이름 추가
-                { name = "KINESIS_STREAM_NAME", value = aws_kinesis_stream.kds_log.name }
+                { name = "KINESIS_STREAM_NAME", value = aws_kinesis_stream.bronze_log.name }
             ]
 
             # Cloudwatch에 대한 log 전송 설정

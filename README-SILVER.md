@@ -46,9 +46,9 @@
         │                               │
         ▼                               ▼
 [Firehose - Rejected]          [Firehose - Silver] ◀── [Glue Data Catalog]
-        │                               │                 JSON → Parquet
-        │                               │                   스키마 정의
-        ▼                               ▼   
+        │                               │                  (스키마 정의)
+        │                               │                 
+        ▼                               ▼ (JSON → Parquet)
 [S3 - Rejected]                    [S3 - Silver]
 오염 데이터 / GZIP             정제 데이터 / Parquet(Snappy)    
 ```
@@ -88,8 +88,6 @@
         ├ output.tf
         ├ kinesis.tf        
         ├ firehose.tf
-        ├ silver.tf         # new!
-        ├ rejected.tf       # new!
         ├ flink.tf          # new!
         ├ flink-iam.tf      # new!
         ├ flink-logs.tf     # new!

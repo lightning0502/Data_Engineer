@@ -60,7 +60,7 @@ data "aws_iam_policy_document" "kinesis_firehose_s3_policy" {
         ]
 
         # 특정 리소스(target)에 대해서만 권한 허가
-        resources = [ aws_kinesis_stream.kds_log.arn ]
+        resources = [ aws_kinesis_stream.bronze_log.arn ]
     }
 
     # S3 write
@@ -107,7 +107,7 @@ data "aws_iam_policy_document" "ecs_task_kinesis" {
         ]
 
         # 특정 리소스(target)에 대해서만 권한 허가
-        resources = [ aws_kinesis_stream.kds_log.arn ]
+        resources = [ aws_kinesis_stream.bronze_log.arn ]
     }
 }
 resource "aws_iam_role_policy" "ecs_task_kinesis" {
