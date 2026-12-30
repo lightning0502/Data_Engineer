@@ -64,3 +64,12 @@
 
 # 패키지 추가
     - boto3 : ECS task -> Kinesis 전송에 필요한 부분임
+
+
+# how to use
+    1. .\scripts\setup.bat
+    2. .\scripts\run-generator.bat game 100 10 0.05
+    3. 데이터 파이프라인 흐름 -> 대시보드 확인(Kinesis, Firehose)
+    4. 로그 확인
+        - partition : S3 bucket/bronze/... 폴더
+        - 실시간 로그 확인 : cloutwatch : aws logs tail "/ecs/ai-cp2-12-log-generator" --follow --region "ap-northeast-2"
