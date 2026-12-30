@@ -63,6 +63,15 @@ locals {
     firehose_compression_format = {
         g_zip = "GZIP" # 압축함
         un_zip = "UNCOMPRESSED" # 원본 그대로
+        parquet = "UNCOMPRESSED" # 원본 그대로
+        snappy = "SNAPPY"
+    }
+
+    # [ SILVER ] Glue Data Catalog 테이블 설정
+    glue_table_type = {
+        external_table = "EXTERNAL_TABLE" # S3에 실제 파일, Glue에는 메타데이터만 관리 (표준)
+        managed_table  = "MANAGED_TABLE"  # 카탈로그·엔진이 데이터 생명주기까지 함께 관리
+        virtual_view   = "VIRTUAL_VIEW"   # 실제 데이터 없이 SQL 쿼리 정의만 저장하는 뷰
     }
 
     # "Kinesis data stream shard count"
