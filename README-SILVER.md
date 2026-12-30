@@ -95,3 +95,45 @@
         ├ s3.tf
         └ ecs.tf
 
+
+# Flink Application 구성
+    flink/
+        ├─ app/
+        │   ├─ main.py                  # entry-point, bronze layer, kinesis read
+        │   └─ transform.py             # data cleaning, 전처리, 오염 데이터 분류 -> silver layer kinesis & reject 전송
+        │                                 - 실시간으로 전처리 후 전송
+        │
+        ├─ target/                      # script를 통해 build 후 생성되는 폴더 (application을 묶어서 zip으로 생성)
+        │   └─ *.zip                    # S3에 업로드되고 실행 시 Flink에서 구동 됨
+        │
+        ├─ assembly/
+        │   └─ assemly.xml              # Flink app(zip) 구성에 대한 정의
+        │
+        ├─ application_properties.json  # local PC 수행 시, input / output Kinesis 설정 부분
+        │
+        └─ pom.xml                      # 의존성 파일들에 대한 다운로드가 명세서, 다운로드 후 zip으로 패키징함
+
+
+# Flink 구동 관련 사전 설치 프로그램
+    [ java ]
+        winget search Microsoft.OpenJDK
+        winget install Microsoft.OpenJDK.11
+
+    [ maven ] http://maven.apache.org/download.cgi -> 웹 사이트에서 최신버전 bin.zip 다운로드 -> C: 드라이브에 압축 해제
+
+    [ 압축 해제한 C:드라이브에서 환경변수 추가 명령어 ]
+    1. Test-Path "C:\apache-maven-3.10.3\bin"
+        - 위의 명령어 치면 true 떠야함. false면 C:드라이브에 압축 해제되지 않음
+
+    2. [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path","User") + ";C:\apache-maven-3.10.3\bin", "User")
+    3. $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
+
+    [ 최종 설치 확인 명령어 ]
+    1. mvn -version
+
+    [ 결과가 아래와 같이 뜨면 OK, PASS ! ]
+    Apache Maven 3.10.3 (4234abdc589185140e07bdddc1df8641e20288df)
+    Maven home: C:\apache-maven-3.10.3
+    Java version: 11.0.33.1, vendor: Microsoft, runtime: C:\Program Files\Microsoft\jdk-11.0.33.102-hotspot
+    Default locale: ko_KR, platform encoding: MS949, time zone: Asia/Seoul
+    OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
